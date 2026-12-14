@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: One row per customer_id (per order) with the person's unique id and location.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: dim_sellers
+    description: One row per seller with location.
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+
+  - name: dim_products
+    description: One row per product with its English category.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+
+  - name: fct_orders
+    description: One row per order with basket, payment, delivery and review facts.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: is_late
+        description: True when delivered after the estimated delivery date. Null if not delivered.
+      - name: days_late
+        description: Days past the estimated delivery date (0 if on time). Null if not delivered.
+
+  - name: fct_order_items
+    description: One row per item sold, with seller, product, delivery and review facts.
+    columns:
+      - name: order_item_key
+        data_tests: [unique, not_null]
+      - name: seller_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_id
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
