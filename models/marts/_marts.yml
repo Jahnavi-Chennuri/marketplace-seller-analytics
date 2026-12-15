@@ -52,3 +52,26 @@ models:
               arguments:
                 to: ref('dim_products')
                 field: product_id
+
+  - name: mart_seller_scorecard
+    description: >
+      One row per seller with volume, delivery, review and cancellation metrics
+      and a 0-100 health score (sellers with 10+ orders only).
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+      - name: late_rate
+        description: Share of the seller's delivered orders that arrived after the estimated date.
+      - name: late_handover_rate
+        description: Share of orders handed to the carrier after the seller's shipping deadline.
+      - name: bad_review_rate
+        description: Share of reviewed orders rated 1 or 2 stars.
+      - name: cancel_rate
+        description: Share of orders canceled or unavailable.
+      - name: health_score
+        description: 0-100 percentile-based score. Null if fewer than 10 orders.
+      - name: health_tier
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Healthy', 'Watch', 'At risk', 'Too new to score']
